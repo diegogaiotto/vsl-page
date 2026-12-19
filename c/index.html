@@ -352,10 +352,11 @@
       <p class="hero-note">✓ Sem aparecer · sem falar inglês · sem produto próprio</p>
 
       <div class="video">
-        <vturb-smartplayer id="vid-6afbb8f376fe16b992afae8e" style="display: block; margin: 0 auto; width: 100%; max-width: 400px;"><div class="vturb-player-placeholder" style="position: relative; width: 100%; padding: 177.77777777777777% 0 0; z-index: 0; background-color: black;"></div></vturb-smartplayer>
+        <!-- Teste A/B VTurb "TESTE ABCDEFG" (7 VSLs de dólar com leads novas) -->
+        <vturb-smartplayer id="ab-6b25eab8d4216810877af926" style="display: block; margin: 0 auto; width: 100%; max-width: 400px;"><div class="vturb-player-placeholder" style="position: relative; width: 100%; padding: 177.77777777777777% 0 0; z-index: 0; background-color: black;"></div></vturb-smartplayer>
         <script type="text/javascript">
           var s=document.createElement("script");
-          s.src="https://scripts.converteai.net/6fde4800-0bbd-4e3d-8fdc-f037e8202187/players/6afbb8f376fe16b992afae8e/v4/player.js", s.async=!0,document.head.appendChild(s);
+          s.src="https://scripts.converteai.net/6fde4800-0bbd-4e3d-8fdc-f037e8202187/ab-test/6b25eab8d4216810877af926/player.js", s.async=!0,document.head.appendChild(s);
         </script>
       </div>
 
@@ -479,10 +480,25 @@
   </footer>
 
   <script>
-    /* Libera a página de vendas aos 568s do vídeo, quando o preço é falado */
+    /* Libera a página de vendas no segundo em que o preço é falado.
+       Teste A/B: cada VSL tem o preço num momento diferente; o player sorteado vira id="vid-<id>". */
     (function () {
-      var delaySeconds = 568;
+      var PRECO = {
+        "6b25e58dbcdb38db0d640acd": 404, /* CURTA A - lead 2 (6:44) */
+        "6b25e4f798f89e120f804d60": 411, /* CURTA B - lead 3 (6:51) */
+        "6b25e53f2d8f6cd01c3d2c1c": 629, /* LEAD 1 (10:29) */
+        "6b25e563bcdb38db0d640ab7": 531, /* LEAD 2 (8:51) */
+        "6b25e4ac2d4a03aa9ee976d8": 538, /* LEAD 3 (8:58) */
+        "6b25e51a29914b668756df15": 624, /* LEAD 4 (10:24) */
+        "6b25e4d040c22269750a4824": 606  /* LEAD 5 (10:06) */
+      };
+      var MAIOR = 629;
+      var delaySeconds = MAIOR;
       var revealed = false;
+      function delayDoPlayer(el) {
+        var id = (el && el.id || "").replace(/^(vid|ab)-/, "");
+        return PRECO[id] || MAIOR;
+      }
 
       function markOffer() {
         var offer = document.getElementById("oferta");
@@ -507,6 +523,7 @@
       if (player) {
         player.addEventListener("player:ready", function () {
           revealed = true;
+          delaySeconds = delayDoPlayer(player);
           player.displayHiddenElements(delaySeconds, [".esconder"], { persist: true });
           markOffer();
         });
